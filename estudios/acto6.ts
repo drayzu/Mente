@@ -339,9 +339,9 @@ export const acto6: Escena = {
         const a = tl.get('ang', p) * ease(-0.5, 0.1, tl.get('s', p)) * (1 - ease(0.2, 0.8, tl.get('fin', p)));
         if (a > 0.02) {
           proyectar(HA, camera, W, H, scr);
-          nota(g, u, scr.x, scr.y, 'lo que le pedimos', -44, -38, a, AZUL);
+          nota(g, u, scr.x, scr.y, 'lo que le pidieron', -44, -38, a, AZUL);
           proyectar(HB, camera, W, H, scr);
-          nota(g, u, scr.x, scr.y, 'lo que quisimos decir', 44, 40, a, TEAL);
+          nota(g, u, scr.x, scr.y, 'lo que querían decir', 44, 40, a, TEAL);
         }
       },
       update(f: Frame) {

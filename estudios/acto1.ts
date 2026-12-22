@@ -3,7 +3,7 @@ import { Timeline } from './timeline';
 import { enfocar, materia, materiaBuilder } from '../src/engine/materia';
 import { gauss } from '../src/engine/math';
 import { nota, proyectar, type Cuenta, type Rotulo } from './placa';
-import { CORAL, ease, logLerp, SEGURO, TU, V } from './comun';
+import { aparta, CORAL, ease, logLerp, SEGURO, TU, V } from './comun';
 import { cerebro } from './punto';
 import type { Escena, Frame, Instancia } from './tipos';
 import gusano from '../src/datos/gusano.json';
@@ -423,6 +423,7 @@ export const acto1: Escena = {
           pos.lerp(posR, via);
           at.lerp(atR, via);
         }
+        aparta(pos, at, camera.aspect, 0.95, ease(tl.at('nadie') - 1.2, tl.at('nadie') + 0.6, p));
         camera.position.copy(pos);
         camera.up.set(0, 1, 0);
         camera.lookAt(at);

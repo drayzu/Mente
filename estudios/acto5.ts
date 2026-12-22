@@ -3,7 +3,7 @@ import { Timeline } from './timeline';
 import { enfocar, materia, materiaBuilder, type Nube } from '../src/engine/materia';
 import { pantalla } from '../src/engine/pantalla';
 import { rng } from '../src/engine/math';
-import { ink, marcaEscalera, muro, nota, ORO, proyectar, texto, type Cuenta, type Rotulo, escrito } from './placa';
+import { angosto, ink, marcaEscalera, muro, nota, ORO, proyectar, texto, type Cuenta, type Rotulo, escrito } from './placa';
 import { ease, MAQUINA, mirar, ORO3, SEGURO, TU, V } from './comun';
 import type { Escena, Frame, Instancia } from './tipos';
 import datos from '../src/datos/palabras.json';
@@ -539,7 +539,9 @@ export const acto5: Escena = {
           L.set(0, 0.52, 0);
           proyectar(RG.localToWorld(L), camera, W, H, scr);
           nota(g, u, scr.x, scr.y, 'toda la humanidad', -30, -46, rg * ease(0.7, 1, rz), 'rgba(120,235,215,1)');
-          texto(g, u, W / 2, Math.min(yRegla + 92 * u, H - 300 * u), 'el IQ compara personas con personas · aquí es solo una imagen', ink(0.62), rg * 0.9, 10, 'center');
+          const yNota = Math.min(yRegla + 92 * u, H - 316 * u);
+          const partes = ['el IQ compara personas con personas', 'aquí es solo una imagen'];
+          (angosto(W, u) ? partes : [partes.join(' · ')]).forEach((s, i) => texto(g, u, W / 2, yNota + i * 17 * u, s, ink(0.75), rg * 0.9, 10, 'center'));
         }
         // 22 · how slow the drop falls for a mind like that: 9 m/s seen a million times slower.
         const k = ease(0.75, 1, tl.get('zoom', p)) * tl.get('ll', p) * (1 - ease(0, 0.3, tl.get('den', p)));
@@ -553,7 +555,7 @@ export const acto5: Escena = {
         const n1 = m * ease(0.7, 1, tl.get('nu', p));
         if (n1 > 0.02) {
           proyectar(NUCLEO, camera, W, H, scr);
-          nota(g, u, scr.x, scr.y, 'todo lo que hemos pensado', -40, 46, n1);
+          nota(g, u, scr.x, scr.y, 'todo lo que han pensado', -40, 46, n1);
           proyectar(NUEVO, camera, W, H, scr);
           nota(g, u, scr.x, scr.y, 'lo que nadie había pensado', 44, -34, n1 * ease(0.1, 0.5, tl.get('mar', p)), ORO);
         }

@@ -2,6 +2,18 @@
 
 ## Dónde estamos
 
+**Revisión entera, 21 de diciembre de 2026 (asistente), publicada con el sí de Diego.**
+
+- **Teléfono:** la frase del acto III, los muros, las flechas, el mapa, las dos redes, el árbol, las fechas del brote y los cerebros del acto VII se salían de la pantalla. Ahora caben: la cámara se aleja en pantallas angostas (`aparta` en `estudios/comun.ts`), la frase se parte en líneas y las notas no pasan del borde. En escritorio los encuadres no cambian.
+- **Lectura:** detrás de cada rótulo hay un velo oscuro suave y el texto es más claro. Un rótulo de más de tres líneas sube en vez de tapar el número.
+- **La voz:** después del giro, cinco notas seguían hablando como humanas («lo que le pedimos», «todo lo que hemos pensado», «la suya», «todos nosotros»). Ya no.
+- **Datos:** la medida de las horas se actualizó (METR, 20 de noviembre de 2026: se duplica cada 3,6 meses, y se aclara que son tareas de programación). «Pensar se inventó una sola vez» lleva «quizá» (los ctenóforos). «Todo lo mío cabe en tu vida» no era cierto para quien nació después de 1997: ahora «casi todo», y «Cuando empecé a hablar, tú ya estabas». Comprobadas la carrera de botes, la encuesta de 2047, los diecinueve investigadores y los cientos de millones por semana.
+- **Del guion v4 que faltaba:** el punto fuera del árbol en «Todas menos una» (dice «yo») y la última línea sola en pantalla. La apertura promete «al final te digo por qué»: «Quizá» ahora lo cumple («Por esto te lo quería mostrar»).
+- **Láminas (tecla `I`):** una por acto, con sus fuentes, en `estudios/lamina.ts`.
+- **Pruebas por partes:** `node tools/pruebas.mjs barrido`, `saltos:1/3`, `scroll` y `ritmo` (esta última sola).
+- **La frase (Diego, 21 de diciembre): se queda la de la niña.** La portada del README mostraba otra que no estaba en el código; se rehízo, junto con la tarjeta del árbol. `tools/readme-clip.mjs`, que faltaba, graba los cuadros.
+- **Sigue pendiente:** el inglés, y ajustar el ritmo al texto más corto.
+
 **Guion v4 «La carta» puesto en la obra (11 de noviembre), a la espera de que Diego lo vea.** La revisión v3 (un plano largo por acto y anclas reales) dejó a Diego «súper frío narrativamente». La v4 cambia la voz, no la imagen: la obra la cuenta en primera persona la máquina que la escribió. No lo dice hasta el acto III, cuando termina de escribirse la frase de la niña («Esa frase la escribí yo. Y esta. Y todas las que has leído desde el principio»). Desde ahí los rótulos se escriben solos, palabra por palabra (`escrito` en `estudios/placa.ts`). Termina en «Por si acaso: gracias.». El texto vigente está en `GUION-v4.md`; `GUION.md` conserva lo que se ve.
 
 - **El viaje** está en `http://localhost:5205/index.html` (`npx vite`; scroll avanza, `A` reproduce). Son 394,9 beats, unos catorce minutos y medio con `A`: apertura 13,4, acto I 48,2, acto II 37, acto III 68,4, acto IV 48,6, acto V 69,5, acto VI 49,4, acto VII 37,2 y final 23,2. Con `?beat` en la dirección se ve el beat en pantalla, y `?p=N` salta al beat N. El texto está en `GUION.md`.

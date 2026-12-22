@@ -24,6 +24,15 @@ export function mirar(camera: THREE.PerspectiveCamera, pos: THREE.Vector3, at: T
   camera.lookAt(at);
 }
 
+/**
+ * On a screen narrower than `ancho` (width / height), moves the camera away from what it looks at
+ * until a scene that wide fits across. `k` is how much the scene asks for it (0..1).
+ */
+export function aparta(pos: THREE.Vector3, at: THREE.Vector3, aspecto: number, ancho: number, k = 1) {
+  const falta = ancho / aspecto - 1;
+  if (falta > 0 && k > 0) pos.sub(at).multiplyScalar(1 + falta * k).add(at);
+}
+
 /** Interpolates between two distances in log space (camera pull-backs feel even). */
 export const logLerp = (a: number, b: number, t: number) => Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * t);
 

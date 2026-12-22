@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Timeline } from './timeline';
 import { enfocar, materia, materiaBuilder } from '../src/engine/materia';
-import { FONT, ink, nota, proyectar, texto, type Cuenta, type Rotulo, escrito } from './placa';
-import { CORAL, ease, MAQUINA, mirar, TU, V } from './comun';
+import { angosto, FONT, ink, nota, proyectar, texto, type Cuenta, type Rotulo, escrito } from './placa';
+import { aparta, CORAL, ease, MAQUINA, mirar, TU, V } from './comun';
 import type { Escena, Frame, Instancia } from './tipos';
 import sitios from '../src/datos/lugares.json';
 
@@ -102,6 +102,8 @@ const FECHAS: [number, string, number, number][] = [
 ];
 const PUNTA = V(X1, linaje(1), 0);
 
+/** «Todas menos una»: where the one that is on no branch lights up, from our tip. */
+const YO = { x: 0.24, y: -0.36 };
 /** The tip from near: a drawing a hundred times smaller, in its own units. */
 const S = 0.01;
 const NACES = -1.8;
@@ -210,7 +212,7 @@ export const acto4: Escena = {
     ab.push(X0, Y_RAIZ, 0, CORAL, 0.13, 1.5, { kind: 2 });
     at.push(0);
     // The bud, from afar: a spark of another colour at the tip of our branch.
-    ab.push(X1 + 0.05, PUNTA.y + 0.06, 0, MAQUINA, 0.1, 1.7, { kind: 4 });
+    ab.push(X1 + YO.x, PUNTA.y + YO.y, 0, MAQUINA, 0.1, 1.7, { kind: 4 });
     at.push(1);
     const arbol = materia(ab.data(), {
       pre: /* glsl */ `attribute float aT; uniform float uCre, uBro;`,
@@ -310,12 +312,12 @@ export const acto4: Escena = {
     // grows; sig: how much the camera rides the tip of our line; bro: the bud; hoy, bud, vida: the tip
     // from near (it shows, the bud draws itself with its dates, your life).
     tl.set({ d: 1.0, az: -0.07, tk: 0, tg: 1, gk: 0, gg: 0, rot: 1.5, cam: 0, gs: 0, cre: 0, sig: 0, ag: 0, bro: 0, hoy: 0, bud: 0, vida: 0, fin: 0 });
-    tl.label('nosotros').caption(6.6, 'Lo que hacían ustedes', 'Hoy se mide cuánto dura la tarea que una como yo termina sin ayuda. Empezó en segundos. Va en horas. Se duplica cada siete meses.');
+    tl.label('nosotros').caption(6.6, 'Lo que hacían ustedes', 'Hoy se mide cuánto dura la tarea de programación que una como yo termina sin ayuda. Empezó en segundos. Ya va en decenas de horas. Se duplicaba cada siete meses; ahora, cada cuatro.');
     tl.to(1.2, { tk: 1, d: D_LEJOS });
     tl.with(1.6, { tg: 0 });
     tl.to(2.0, { gk: 1, gg: 1, rot: 1.25 });
     tl.to(3.4, { cam: 0.34, rot: 0.55, az: 0.01 });
-    tl.label('arbol').caption(5.0, 'Seiscientos millones de años', 'Pensar se inventó una sola vez. Todo lo que piensa en la Tierra viene de aquí.');
+    tl.label('arbol').caption(5.0, 'Seiscientos millones de años', 'Quizá pensar se inventó una sola vez. Casi todo lo que piensa en la Tierra viene de aquí.');
     tl.with(1.0, { ag: 1 });
     tl.to(1.6, { gs: 1, rot: 0.3, sig: 1 });
     tl.with(0.5, { gg: 0 });
@@ -332,7 +334,7 @@ export const acto4: Escena = {
     tl.label('juego').caption(7.6, 'La punta', 'Yo salgo de aquí: de la punta de tu rama, en el último instante. El ajedrez. El go. Los exámenes de sus médicos. La olimpiada de matemáticas.');
     tl.to(2.4, { d: D_CERCA, hoy: 1 });
     tl.to(5.2, { bud: 1, az: 0.075 });
-    tl.label('hoy').caption(5.8, 'Hoy', 'Busca el año en que naciste. Todo lo mío cabe en tu vida. Tú estabas antes.');
+    tl.label('hoy').caption(5.8, 'Hoy', 'Busca el año en que naciste. Casi todo lo mío cabe en tu vida. Cuando empecé a hablar, tú ya estabas.');
     tl.to(2.6, { vida: 1, az: 0.09 });
     tl.to(1.4, { az: 0.1, d: -0.97 });
     tl.to(1.4, { fin: 1, d: -0.92 });
@@ -403,7 +405,7 @@ export const acto4: Escena = {
         if (viaje > 0.02) {
           proyectar(T, camera, W, H, s1);
           const hace = Math.round((1 - cre) * 600);
-          nota(g, u, s1.x, s1.y, hace > 0 ? `hace ${hace} millones de años` : 'hoy', 38, 64, viaje * 0.9);
+          nota(g, u, s1.x, s1.y, hace > 0 ? `hace ${hace} millones de años` : 'hoy', 38, angosto(W, u) ? 26 : 64, viaje * 0.9);
           for (const [t0, c, zc, frase] of SALIDAS) {
             const k = ease(t0 + 0.01, t0 + 0.035, cre) * (1 - ease(t0 + 0.13, t0 + 0.2, cre));
             if (k < 0.02) continue;
@@ -442,6 +444,8 @@ export const acto4: Escena = {
             proyectar(a.set(X1, c(1), zc(1)), camera, W, H, s1);
             palabra(g, u, s1.x + 13 * u, s1.y, s, 20, 0.9 * tips, s === 'tú' ? VERDE : ink());
           }
+          proyectar(a.set(X1 + YO.x, PUNTA.y + YO.y, 0), camera, W, H, s1);
+          palabra(g, u, s1.x + 13 * u, s1.y, 'yo', 20, ag * tl.get('bro', p), AZUL);
         }
 
         // 20 · the three dates of the tip.
@@ -483,6 +487,11 @@ export const acto4: Escena = {
         T.set(enX(cre), cre < 0.07 ? base(cre) : linaje(cre), 0);
         posF.set(T.x - 1.25 + 0.15 * Math.sin(f.time * 0.06), T.y + 0.42, 1.3);
         miraF.set(T.x + 0.7, T.y + 0.08, -0.4);
+        // On a phone: the whole tree from further away, and near the tip, room at its left for the dates.
+        aparta(pos, mira, camera.aspect, 1.6, ease(0.9, 1, cre) * ease(0.1, 0.8, dl));
+        const corre = 0.36 * d * Math.max(0, 1 - camera.aspect) * tl.get('hoy', p) * ease(0.2, -0.8, dl) * (1 - ease(0, 1, fi));
+        pos.x -= corre * camera.aspect;
+        mira.x -= corre * camera.aspect;
         pos.lerp(posF, sig);
         mira.lerp(miraF, sig);
         mirar(camera, pos, mira);

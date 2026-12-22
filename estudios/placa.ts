@@ -58,7 +58,8 @@ export function torre(g: CanvasRenderingContext2D, x: number, y: number, floors:
 }
 
 export function wrap(g: CanvasRenderingContext2D, text: string, maxW: number) {
-  const words = text.split(' ');
+  // «16 000» stays in one piece.
+  const words = text.replace(/(\d) (?=\d{3})/g, '$1\u00a0').split(' ');
   const lines: string[] = [];
   let line = '';
   for (const w of words) {
@@ -109,7 +110,10 @@ export function nota(g: CanvasRenderingContext2D, u: number, x: number, y: numbe
   g.letterSpacing = `${1.1 * u}px`;
   const label = text.toUpperCase();
   const w = g.measureText(label).width;
-  const tx = dx >= 0 ? lx + 6 * u : lx - 6 * u - w;
+  const W = g.canvas.width;
+  let tx = dx >= 0 ? lx + 6 * u : lx - 6 * u - w;
+  // The label of something on screen stays on screen (a phone is narrower than most labels' reach).
+  if (x >= 0 && x <= W) tx = Math.max(10 * u, Math.min(tx, W - w - 10 * u));
   g.fillStyle = 'rgba(4,4,8,0.5)';
   g.fillRect(tx - 5 * u, ly - 9 * u, w + 10 * u, 17 * u);
   g.fillStyle = ink(0.92);
@@ -127,6 +131,8 @@ export interface Rotulo {
   fact: string;
   /** 0–1: how much of `fact` is written so far (the voice that writes itself, from act III on). */
   escrito?: number;
+  /** The name alone, larger, in the middle of the screen (the last line). */
+  solo?: boolean;
 }
 
 /** How much of a caption is written at `p`: a word every 0.09 beats, done by half its time at the latest. */
@@ -152,26 +158,56 @@ export const angosto = (W: number, u: number) => W / u < 900;
 /** The count at bottom left, with the moment's chapter, name and sentence above it. */
 export function cuenta(g: CanvasRenderingContext2D, u: number, H: number, c: Cuenta | null, cap: Rotulo | null, capAlpha = 1) {
   const x = 44 * u;
+  const W = g.canvas.width;
   g.save();
   g.textBaseline = 'alphabetic';
+  if (cap?.solo) {
+    g.globalAlpha = capAlpha * (cap.escrito ?? 1);
+    g.textAlign = 'center';
+    g.shadowColor = 'rgba(0,0,0,0.85)';
+    g.shadowBlur = 12 * u;
+    g.font = FONT.italic((angosto(W, u) ? 38 : 50) * u);
+    g.fillStyle = ink();
+    g.fillText(cap.name, W / 2, H * 0.7);
+    g.restore();
+    return;
+  }
+  if (cap && capAlpha > 0.01) {
+    // The film steps back behind the words: some of it is as bright as they are.
+    const chico = angosto(W, u);
+    g.save();
+    g.globalAlpha = capAlpha;
+    g.translate(chico ? W / 2 : 230 * u, H - 185 * u);
+    g.scale(chico ? 330 * u : 440 * u, 210 * u);
+    const velo = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    velo.addColorStop(0, 'rgba(0,0,0,0.62)');
+    velo.addColorStop(0.55, 'rgba(0,0,0,0.42)');
+    velo.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = velo;
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
+  }
   g.shadowColor = 'rgba(0,0,0,0.85)';
   g.shadowBlur = 12 * u;
   if (cap && capAlpha > 0.01) {
     g.globalAlpha = capAlpha;
+    g.font = FONT.sans(14 * u);
+    const lineas = wrap(g, cap.fact, angosto(W, u) ? W - x - 44 * u : 470 * u);
+    // Three lines fit over the count; a longer sentence pushes its title up.
+    const sube = Math.max(0, lineas.length - 3) * 20 * u;
     if (cap.capitulo) {
       g.font = FONT.mono(10.5 * u);
       g.letterSpacing = `${1.6 * u}px`;
       g.fillStyle = ORO;
-      g.fillText(cap.capitulo.toUpperCase(), x, H - 272 * u);
+      g.fillText(cap.capitulo.toUpperCase(), x, H - 272 * u - sube);
       g.letterSpacing = '0px';
     }
     g.font = FONT.italic(31 * u);
     g.fillStyle = ink();
-    g.fillText(cap.name, x, H - 236 * u);
+    g.fillText(cap.name, x, H - 236 * u - sube);
     g.font = FONT.sans(14 * u);
-    g.fillStyle = ink(0.62);
-    const lineas = wrap(g, cap.fact, angosto(g.canvas.width, u) ? g.canvas.width - x - 44 * u : 470 * u);
-    if (cap.escrito === undefined) lineas.forEach((line, i) => g.fillText(line, x, H - 208 * u + i * 20 * u));
+    g.fillStyle = ink(0.78);
+    if (cap.escrito === undefined) lineas.forEach((line, i) => g.fillText(line, x, H - 208 * u - sube + i * 20 * u));
     else {
       // Word by word; the newest word is still gold, like the thread that writes.
       const total = cap.fact.split(' ').length;
@@ -183,8 +219,8 @@ export function cuenta(g: CanvasRenderingContext2D, u: number, H: number, c: Cue
           const edad = hasta - n++;
           if (edad <= 0) return;
           g.globalAlpha = capAlpha * Math.min(1, edad);
-          g.fillStyle = edad < 2 && cap.escrito! < 1 ? oro(0.95) : ink(0.62);
-          g.fillText(w, cx, H - 208 * u + i * 20 * u);
+          g.fillStyle = edad < 2 && cap.escrito! < 1 ? oro(0.95) : ink(0.78);
+          g.fillText(w, cx, H - 208 * u - sube + i * 20 * u);
           cx += g.measureText(w + ' ').width;
         }
       });
@@ -220,7 +256,7 @@ const PELDANOS: Peldano[] = [
   { h: 11.3, label: 'un ratón' },
   { h: 12, label: 'los modelos de hoy' },
   { h: 14.5, label: 'tú' },
-  { h: 24.4, label: 'todos nosotros' },
+  { h: 24.4, label: 'todos ustedes' },
 ];
 const H0 = 0;
 const HTOP = 27;
@@ -324,6 +360,50 @@ export function marcaEscalera(g: CanvasRenderingContext2D, u: number, W: number,
   g.restore();
 }
 
+// ---------------------------------------------------------------- the sheet
+
+/** The sheet (key I): a panel at the right with what the journey does not stop to explain. */
+export function lamina(g: CanvasRenderingContext2D, u: number, W: number, H: number, l: { titulo: string; parrafos: string[] }, a: number) {
+  if (a <= 0.01) return;
+  // On a phone upright it takes the whole width.
+  const w = Math.min(430 * u, W - 74 * u);
+  const x = W - w - 44 * u + (1 - a) * 30 * u;
+  g.save();
+  g.globalAlpha = a;
+  g.fillStyle = angosto(W, u) ? 'rgba(6,6,9,0.97)' : 'rgba(6,6,9,0.9)';
+  g.fillRect(x - 30 * u, 0, w + 80 * u, H);
+  g.strokeStyle = ink(0.18);
+  g.lineWidth = Math.max(1, u);
+  g.beginPath();
+  g.moveTo(x - 30 * u, 0);
+  g.lineTo(x - 30 * u, H);
+  g.stroke();
+  g.textBaseline = 'alphabetic';
+  g.font = FONT.mono(10.5 * u);
+  g.letterSpacing = `${1.6 * u}px`;
+  g.fillStyle = ORO;
+  g.fillText('LÁMINA', x, 96 * u);
+  g.letterSpacing = '0px';
+  g.font = FONT.italic(34 * u);
+  g.fillStyle = ink();
+  g.fillText(l.titulo, x, 140 * u);
+  let y = 186 * u;
+  g.font = FONT.sans(15 * u);
+  g.fillStyle = ink(0.8);
+  for (const par of l.parrafos) {
+    for (const line of wrap(g, par, w - 10 * u)) {
+      g.fillText(line, x, y);
+      y += 23 * u;
+    }
+    y += 14 * u;
+  }
+  g.font = FONT.mono(9.5 * u);
+  g.letterSpacing = `${1.2 * u}px`;
+  g.fillStyle = ink(0.42);
+  g.fillText('I: CERRAR', x, H - 44 * u);
+  g.restore();
+}
+
 /** The brand and the study, top left. */
 export function marca(g: CanvasRenderingContext2D, u: number, concepto: string, sub: string) {
   g.save();
@@ -382,6 +462,6 @@ export function muro(g: CanvasRenderingContext2D, u: number, W: number, H: numbe
   g.fillRect(x - w, y + 44 * u, 2 * w, Math.max(1, 1.2 * u));
   g.font = FONT.sans(15 * u);
   g.fillStyle = ink(0.74);
-  wrap(g, frase, 520 * u).forEach((l, i) => g.fillText(l, x, y + 82 * u + i * 22 * u));
+  wrap(g, frase, Math.min(520 * u, W - 64 * u)).forEach((l, i) => g.fillText(l, x, y + 82 * u + i * 22 * u));
   g.restore();
 }

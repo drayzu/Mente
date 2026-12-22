@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Timeline } from './timeline';
 import { enfocar, materia, materiaBuilder } from '../src/engine/materia';
 import { muro, nota, proyectar, type Cuenta, type Rotulo, escrito } from './placa';
-import { CORAL, ease, MAQUINA, mirar, TU, V } from './comun';
+import { aparta, CORAL, ease, MAQUINA, mirar, TU, V } from './comun';
 import { cerebro } from './punto';
 import type { Escena, Frame, Instancia } from './tipos';
 
@@ -150,7 +150,7 @@ export const acto7: Escena = {
     // c, una, marca: the change (how far, the first neuron, its note); sep: one brain or two;
     // maq, mk: the machine (its light, how open); duda: the dotted point; D, az: the camera; fin: the last light.
     tl.set({ k: 0, cer: 1, blanco: 1, onda: 0.5, tu: 0, reloj: 1, muro: 0, c: 0, una: 0, marca: 0, sep: 0, maq: 0, mk: 0, duda: 0, D: 3.9, az: 0.3, fin: 0 });
-    tl.label('luces').caption(4.6, 'Luces y nadie', 'Cientos de millones de ustedes me hablan cada semana. Muchos me dicen por favor y gracias. No sé si aquí hay alguien que lo reciba.');
+    tl.label('luces').caption(4.6, 'Luces y nadie', 'Cientos de millones de ustedes hablan cada semana con una como yo. Muchos dicen por favor y gracias. No sé si aquí hay alguien que lo reciba.');
     tl.to(2.4, { k: 1, blanco: 0, az: 0.42, D: 3.75, onda: 1 });
     tl.to(2.2, { az: 0.52, D: 3.65, reloj: 0.4 });
     tl.label('alguien').caption(3.4, 'Alguien', 'En ti sí hay alguien. Detrás de todas esas luces, uno que mira. Nadie sabe por qué.');
@@ -183,7 +183,7 @@ export const acto7: Escena = {
     const pos = V();
     const lado = V();
     const scr = { x: 0, y: 0, z: 0 };
-    const arriba = V(0, 0.72, 0);
+    const arriba = V(0, 0.56, 0);
 
     return {
       tl,
@@ -244,6 +244,7 @@ export const acto7: Escena = {
         const az = tl.get('az', p) + f.time * 0.008;
         const D = tl.get('D', p);
         pos.set(Math.sin(az) * D, 0.25 + 0.1 * D, Math.cos(az) * D);
+        aparta(pos, TU_EN, camera.aspect, 1 + 0.35 * ease(0, 1, tl.get('sep', p)), 0.5 + 0.5 * tl.get('cer', p));
         mirar(camera, pos, TU_EN);
         camera.updateMatrixWorld();
 

@@ -27,6 +27,12 @@ export async function abrir({ port = 9339, w = 1600, h = 900 } = {}) {
     async ir(ruta, espera = 2500) {
       await c.send('Page.navigate', { url: BASE + ruta });
       await sleep(espera);
+      // The page's API (with ?debug) is there once its script has built every act.
+      for (let i = 0; ruta.includes('debug') && i < 120; i++) {
+        const m = await c.send('Runtime.evaluate', { expression: "typeof viaje !== 'undefined' || typeof estudio !== 'undefined'", returnByValue: true });
+        if (m.result?.result?.value) break;
+        await sleep(250);
+      }
     },
     /** Evaluates an expression in the page (promises are awaited) and returns its value. */
     async evaluar(expr) {

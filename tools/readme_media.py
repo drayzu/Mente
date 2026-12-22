@@ -2,7 +2,7 @@
 over the hero clip) and six moments, one per act and in order, each a captured clip on one side and, on
 the other, its count (the piece's rule: connections), title and line.
 
-    PUERTO=5215 node tools/readme-clip.mjs              (the frames, from the journey itself)
+    node tools/readme-clip.mjs [hero branches ...]      (the frames, from the journey itself; dev server on)
     python tools/readme_media.py [cover tree ...]       ->  media/<name>-<theme>.avif / .webp
 
 Drawn at 1840 px wide (about twice the README column, sharp on HiDPI screens), text included, from the
@@ -47,7 +47,7 @@ MOMENTS = [
     ('eye', 'eye', (0, 0, 1840, 1035), (['21 793'], 'connections'), 'Nobody told it how',
      'It draws an eye. Nobody explained what an eye is. It was only told, millions of times, how wrong it was.', 'forward'),
     ('branches', 'branches', (0, 0, 1840, 1035), (['10', '12'], 'connections'), 'Each one its own way',
-     'Thinking was invented once. Everything that thinks on Earth comes from here.', 'forward'),
+     'Maybe thinking was invented only once. Almost everything that thinks on Earth comes from here.', 'forward'),
     ('still', 'still', (0, 0, 1840, 1035), (['10', '14'], 'connections'), 'The rain stops',
      'For a mind like that, the rain hangs in the air. One day of yours, three thousand years of its own.', 'forward'),
     ('swap', 'swap', (0, 0, 1840, 1035), (['10', '14'], 'connections'), 'One by one',

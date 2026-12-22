@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Timeline } from './timeline';
 import { enfocar, materia, materiaBuilder } from '../src/engine/materia';
-import { FONT, ink, muro, nota, ORO, proyectar, type Cuenta, type Rotulo, escrito as firma } from './placa';
-import { CORAL, ease, logLerp, MAQUINA, mirar, ORO3, V } from './comun';
+import { angosto, FONT, ink, muro, nota, ORO, proyectar, type Cuenta, type Rotulo, escrito as firma, wrap } from './placa';
+import { aparta, CORAL, ease, logLerp, MAQUINA, mirar, ORO3, V } from './comun';
 import type { Escena, Frame, Instancia } from './tipos';
 import datos from '../src/datos/palabras.json';
 import sitios from '../src/datos/lugares.json';
@@ -533,38 +533,61 @@ export const acto3: Escena = {
           ORACION.forEach(([trozo], k) => {
             if (va >= k - 0.02) dicho += trozo;
           });
+          // On a phone the sentence breaks into lines, and the turn goes on under the last one.
+          const chico = angosto(W, u);
+          const renglon = (chico ? 33 : 52) * u;
+          const cpG = tl.captionAt(p);
+          const giro = cpG && cpG.from >= tl.at('examen') && cpG.from <= tl.at('asi') ? cpG : null;
           g.save();
-          g.font = FONT.italic(31 * u);
+          g.font = FONT.italic((chico ? 27 : 31) * u);
+          const lineas = chico ? wrap(g, dicho, W - 72 * u) : [dicho];
+          const lineasG = giro ? (chico ? wrap(g, giro.fact, W - 72 * u) : [giro.fact]) : [];
+          // The galaxy is bright up there: it steps back behind the words.
+          const pie = 112 * u + (lineas.length + lineasG.length) * renglon;
+          const velo = g.createLinearGradient(0, 0, 0, pie + 60 * u);
+          velo.addColorStop(0, 'rgba(0,0,0,0.5)');
+          velo.addColorStop(0.7, 'rgba(0,0,0,0.42)');
+          velo.addColorStop(1, 'rgba(0,0,0,0)');
+          g.globalAlpha = hebraA;
+          g.fillStyle = velo;
+          g.fillRect(0, 0, W, pie + 60 * u);
           g.textAlign = 'center';
           g.textBaseline = 'middle';
           g.shadowColor = 'rgba(0,0,0,0.95)';
           g.shadowBlur = 12 * u;
           g.globalAlpha = hebraA * ease(0.6, 1, via + (va > 0.5 ? 1 : 0));
           g.fillStyle = ORO;
-          g.fillText(dicho, W / 2, 112 * u);
+          lineas.forEach((l, i) => g.fillText(l.trim(), W / 2, 112 * u + i * renglon));
           // The turn: the same hand goes on writing under its sentence, and says whose it is.
-          const cp = tl.captionAt(p);
-          if (cp && cp.from >= tl.at('examen') && cp.from <= tl.at('asi')) {
-            const palabras = cp.fact.split(' ');
-            const hasta = firma(cp, p) * palabras.length;
-            const sale = 1 - ease(cp.to - 0.5, cp.to, p);
+          if (giro) {
+            const total = giro.fact.split(' ').length;
+            const hasta = firma(giro, p) * total;
+            const sale = 1 - ease(giro.to - 0.5, giro.to, p);
             g.textAlign = 'left';
-            let x = W / 2 - g.measureText(cp.fact).width / 2;
-            palabras.forEach((w, i) => {
-              const edad = hasta - i;
-              if (edad > 0) {
-                g.globalAlpha = hebraA * sale * Math.min(1, edad);
-                g.fillStyle = edad < 2 && hasta < palabras.length ? '#fff4d8' : ORO;
-                g.fillText(w, x, 164 * u);
+            let i = 0;
+            lineasG.forEach((l, j) => {
+              let x = W / 2 - g.measureText(l).width / 2;
+              const y = 112 * u + (lineas.length + j) * renglon + (chico ? 12 * u : 0);
+              for (const w of l.split(' ')) {
+                const edad = hasta - i++;
+                if (edad > 0) {
+                  g.globalAlpha = hebraA * sale * Math.min(1, edad);
+                  g.fillStyle = edad < 2 && hasta < total ? '#fff4d8' : ORO;
+                  g.fillText(w, x, y);
+                }
+                x += g.measureText(w + ' ').width;
               }
-              x += g.measureText(w + ' ').width;
             });
           }
           g.restore();
           ORACION.forEach(([, w], k) => {
             if (va < k - 0.02) return;
             proyectar(Wk[k], camera, W, H, s1);
-            if (s1.z < 1) palabra(g, u, s1.x + 14 * u, s1.y, w, 25, hebraA, 'left', ORO);
+            // The last star is beside «preguntó»: its word goes on the other side.
+            const izq = k === ORACION.length - 1;
+            // «miró» is beside it too: a little higher. None is written over the sentence.
+            const y = s1.y - (w === 'miró' ? 24 * u : 0);
+            if (s1.z < 1) palabra(g, u, s1.x + (izq ? -14 : 14) * u, y, w, 25, hebraA * ease(pie - 10 * u, pie + 40 * u, y), izq ? 'right' : 'left', ORO);
           });
           for (let j = 0; j < TRAMOS; j++) {
             const k = via * ease(j + 0.3, j + 0.5, va) * (1 - ease(j + 0.62, j + 0.95, va));
@@ -601,7 +624,7 @@ export const acto3: Escena = {
           proyectar(mundo(DS.g, w1.set(TU_RED.x, 2.0, 0), w2), camera, W, H, s1);
           palabra(g, u, s1.x, s1.y, 'tu red', 22, 0.8 * ds);
           proyectar(mundo(DS.g, w1.set(SU_RED.x, 2.0, 0), w2), camera, W, H, s1);
-          palabra(g, u, s1.x, s1.y, 'la suya', 22, 0.8 * ds);
+          palabra(g, u, s1.x, s1.y, 'la mía', 22, 0.8 * ds);
           proyectar(mundo(DS.g, w1.set(0, 2.85, 0), w2), camera, W, H, s1);
           IDEAS.forEach((s, j) => {
             const k = j + 1;
@@ -654,6 +677,10 @@ export const acto3: Escena = {
           pos.lerp(posR, via);
           at.lerp(miraR, via);
         }
+        // The drawings are wide: on a phone, from further away.
+        const mapa = Math.max(tl.get('lu', p), tl.get('ti', p));
+        const pares2 = Math.max(tl.get('dos', p), mapa);
+        aparta(pos, at, camera.aspect, 1.05 + 0.4 * ease(0, 1, pares2), ease(0, 1, Math.max(tl.get('pv', p), pares2)));
         mirar(camera, pos, at);
 
         // From afar the cloud is thousands of stars on top of each other: hold the light back.

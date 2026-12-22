@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { clamp, damp } from './engine/math';
 import { FONDOS, pantalla } from './engine/pantalla';
 import { createStage, type Stage } from '../estudios/stage';
-import { cuenta, escalera, FONT, ink } from '../estudios/placa';
+import { cuenta, escalera, FONT, ink, lamina } from '../estudios/placa';
+import { LAMINAS } from '../estudios/lamina';
 import type { Escena, Frame, Instancia } from '../estudios/tipos';
 import { crearSonido } from './engine/sonido';
 import { crearMarco } from './marco/marco';
@@ -163,8 +164,10 @@ addEventListener('scroll', () => (target = clamp(scrollY / PX_PER_BEAT, 0, TOTAL
 addEventListener('wheel', () => (autoplay = false), { passive: true });
 // A tap on the frame's buttons is not a scroll (or tapping ▷ could never pause).
 addEventListener('touchstart', (ev) => !(ev.target as Element | null)?.closest?.('.marco-barra, .marco-fin, .marco-mapa') && (autoplay = false), { passive: true });
-// The series' frame: its buttons and keys (A, S; the plate and English come later).
+// The series' frame: its buttons and keys (A, I, S; English comes later).
 const sonido = crearSonido();
+let laminaAbierta = params.has('lamina');
+let laminaK = laminaAbierta ? 1 : 0;
 const marco = crearMarco({
   obra: 'mente',
   acciones: {
@@ -175,6 +178,7 @@ const marco = crearMarco({
       }
       autoplay = !autoplay;
     },
+    lamina: () => (laminaAbierta = !laminaAbierta),
     sonido: () => sonido.toggle().then(() => sonido.on),
   },
 });
@@ -203,6 +207,8 @@ function fundir(grupo: THREE.Object3D, k: number) {
 const smooth = (x: number) => x * x * (3 - 2 * x);
 const mezcla = (a: number, b: number, k: number) => a + (b - a) * k;
 
+/** Recording: only what the act itself writes on the film (no caption, count, ladder or sheet). */
+let soloActo = false;
 /** One frame at journey beat `at`, ambient time `now` (ms), step `dt` (s). */
 function step(now: number, dt: number, at: number) {
   const { camera } = stage;
@@ -281,6 +287,7 @@ function step(now: number, dt: number, at: number) {
   g.restore();
   // The brand, top left, is the frame's (it stays through the bridges).
   marcaK = inst.marca?.(p) ?? 1;
+  if (soloActo) return;
   // At the end the closing card is left alone; at rest the ladder steps back with the buttons.
   const c = inst.cuenta(p);
   const kf = 1 - marco.final;
@@ -289,6 +296,8 @@ function step(now: number, dt: number, at: number) {
   cuenta(g, u, H, c && { ...c, a: (c.a ?? 1) * kf }, inst.rotulo(p), kf);
   g.restore();
   if (c && inst.escalera !== false) escalera(g, u, W, H, c.h, (c.a ?? 1) * k * kf * (1 - marco.reposo));
+  laminaK = damp(laminaK, laminaAbierta ? 1 : 0, 9, dt);
+  lamina(g, u, W, H, LAMINAS[t.escena.id], laminaK);
   // With ?beat: where we are, to talk about a moment by its number.
   if (verBeat) {
     g.save();
@@ -308,7 +317,8 @@ let last = performance.now();
 let grabando = false;
 function frame(now: number) {
   if (grabando) return;
-  const dt = Math.min((now - last) / 1000, 0.1);
+  // The first frame's time can be older than `last`: never a negative step.
+  const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
   if (autoplay) {
     const next = Math.min(TOTAL, target + dt * 0.45);
@@ -356,6 +366,32 @@ const api = {
   cuadro(b: number, now: number, q = 0.95) {
     step(now, 1 / 30, b);
     return canvas.toDataURL('image/jpeg', q);
+  },
+  /**
+   * One frame as the mean of several instants (motion blur): beats `bs` at ambient times `ts` (ms).
+   * With `placa`, what the act writes on the film goes over it, sharp.
+   */
+  cuadroMedio(bs: number[], ts: number[], placa = false, q = 0.95) {
+    soloActo = true;
+    const s = (lienzo ??= document.createElement('canvas'));
+    if (s.width !== canvas.width || s.height !== canvas.height) {
+      s.width = canvas.width;
+      s.height = canvas.height;
+    }
+    const x = s.getContext('2d', { willReadFrequently: true })!;
+    const suma = new Float32Array(s.width * s.height * 4);
+    for (const [i, b] of bs.entries()) {
+      step(ts[i], 1 / 30 / bs.length, b);
+      x.drawImage(canvas, 0, 0);
+      const d = x.getImageData(0, 0, s.width, s.height).data;
+      for (let n = 0; n < d.length; n++) suma[n] += d[n];
+    }
+    const im = x.createImageData(s.width, s.height);
+    for (let n = 0; n < suma.length; n++) im.data[n] = suma[n] / bs.length + 0.5;
+    x.putImageData(im, 0, 0);
+    if (placa) x.drawImage(plate, 0, 0);
+    soloActo = false;
+    return s.toDataURL('image/jpeg', q);
   },
   /**
    * Tests: one frame at beat b and ambient time `now` (needs ?cap=WxH). Returns the act, the camera,

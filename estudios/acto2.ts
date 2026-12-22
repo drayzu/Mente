@@ -3,7 +3,7 @@ import { Timeline } from './timeline';
 import { enfocar, materia, materiaBuilder } from '../src/engine/materia';
 import { gauss } from '../src/engine/math';
 import { grupo, muro, nota, proyectar, type Cuenta, type Rotulo } from './placa';
-import { CORAL, ease, logLerp, MAQUINA, ORO3, SEGURO, V } from './comun';
+import { aparta, CORAL, ease, logLerp, MAQUINA, ORO3, SEGURO, V } from './comun';
 import { altura, descenso, LZ, valle } from './cordillera';
 import type { Escena, Frame, Instancia } from './tipos';
 import datos from '../src/datos/red.json';
@@ -357,6 +357,7 @@ export const acto2: Escena = {
         orbita.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(D).add(B);
         pos.lerp(orbita, orb);
         at.lerp(B, orb);
+        aparta(pos, at, camera.aspect, 1, orb);
         camera.position.copy(pos);
         camera.up.set(0, 1, 0);
         camera.lookAt(at);

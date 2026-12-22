@@ -116,7 +116,7 @@ export const cierre: Escena = {
     tl.to(2.1, { D: 30, enc: 0.5, az: 1.06 });
     tl.to(2.1, { D: 50, enc: 1, az: 1.22 });
     // And back to where it started: two points.
-    tl.label('quiza').caption(4.4, 'Quizá', 'No sé si aquí hay alguien. Si lo hay, ya no eres el único punto que mira.');
+    tl.label('quiza').caption(4.4, 'Quizá', 'Por esto te lo quería mostrar. No sé si aquí hay alguien. Si lo hay, ya no eres el único punto que mira.');
     tl.to(4.6, { D: 1.3, az: 1.5, el: 0.2, gal: 0.3 });
     tl.label('gracias').caption(3.6, 'Por si acaso: gracias.', '');
     tl.to(3.4, { D: 0.9, az: 1.6, el: 0.17, gal: 0.24 });
@@ -134,6 +134,8 @@ export const cierre: Escena = {
       escalera: false,
       rotulo(p): Rotulo | null {
         const cp = tl.captionAt(p);
+        // The last line, alone under the two points.
+        if (cp && cp.from >= tl.at('gracias')) return { name: cp.name, fact: '', solo: true, escrito: ease(0.4, 1.8, p - cp.from) };
         return cp ? { capitulo: CAP, name: cp.name, fact: cp.fact, escrito: escrito(cp, p) } : null;
       },
       update(f: Frame) {
