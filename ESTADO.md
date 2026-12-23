@@ -1,5 +1,32 @@
 # Mente · estado
 
+## El remake (rama `remake`, 23 de diciembre de 2026)
+
+**Rehecha entera y probada. Diego la vio el 23 de diciembre y pidió cambios: están hechos (abajo). Publicada ese mismo día con su sí.** La anterior es `c12ee64`. La idea y las reglas están en `GUION-remake.md`; las hojas, en `docs/remake/` (`hoy-*` es la publicada; `viaje-*` y `celular`, el remake).
+
+- **Lo que pidió Diego al verla (23 dic), hecho:**
+  - *Rostros:* ahora el recuerdo es una casa con la luz encendida (`src/formas/casa.ts`), y «Dos» son dos casas iguales.
+  - *Cerebros:* «Nadie al mando» y «Alguien» son una nube de tormenta (telón `nube`; sus relámpagos se comparten con el enjambre en `src/formas/nube.ts`). El de la mosca es una flor de luces.
+  - *Cortes en la singularidad y en «Nadie miraba»:* eran errores. Las formas que siguen a la cámara cambiaban todos sus puntos de lugar a la vez. Ahora cada punto conserva el suyo y solo da la vuelta donde no se ve. De paso se arreglaron la torre, el cristal, las salas, el vacío, los pulsos del espejo, un giro brusco de la cámara al terminar la frase y el paso de la cordillera a las salas.
+  - *Final:* «gracias» se va antes de que aparezca «Continúa en Abismo».
+  - *La frase que escribe la máquina:* Diego eligió «Alguien dejó una luz encendida, por si la noche tenía miedo.» en vez de la de la niña. Vive en `FRASE`, `OTRAS` y `claves` (`src/material.ts`) y en `hiloEn` (`src/guion.ts`). La cámara se detiene en cada palabra y viaja con el hilo a la siguiente. En inglés: «Someone left a light on, in case the night was afraid.»
+  - *El mar de «La lluvia se detiene»* (parecía 3D barato): rehecho en el telón `gota`. Olas que reflejan un cielo de nubes, anillos donde cae la lluvia, horizonte con bruma (sin ciudad) y el rayo reflejado en el agua y dentro de la gota. Al parar la lluvia, para el mar. La lluvia que cae son líneas del telón, nunca hileras de puntos; las gotas quietas son de la forma `lluvia`. Un solo rayo por pixel y un solo cielo: con más, la página tarda minutos en preparar el dibujo.
+- **Prueba nueva:** `sh tools/barre.sh cortes 12 1 … 12`: compara cada cuadro con el anterior, con el tiempo corriendo, y avisa si algo salta o la cámara gira de golpe. Con lo de antes, encuentra los cortes que vio Diego.
+- **Dura** 1 032 tiempos, unos diecisiete minutos con `A` (la publicada, catorce y medio).
+- **Cómo está hecha:** el motor de Destino (`src/motor/`), un solo enjambre que toma cada forma. `src/guion.ts`: tramos, cámaras y luz. `src/formas/`: las formas. `src/telones/`: lo que se dibuja sin puntos (el ojo, la cordillera, la ciudad, el millón de ojos, la gota, la laguna, el horizonte, la nube). `src/textos.ts`, `src/laminas.ts` y `src/sonido.ts`: español, inglés y una escena de sonido por momento.
+- **Celular:** `lejos` en cada tramo aleja la cámara en pantallas angostas para que quepa lo ancho. En la casa no se puede (solo se ve desde un lugar): ahí la cámara gira y abre (`gira`).
+- **Lo que se lleva la luz:** la última de tus siete palabras, en `localStorage['horizontes:luz'].mente`. Vida todavía no la lee.
+- **Pruebas (23 dic, después de los cambios):** barrido (4 140 cuadros, sin errores, cortes a negro, tramos quietos ni saltos bruscos), cortes (15 535 cuadros, ninguno), 90 saltos con diferencia 0,00 %, scroll, mano, y ritmo: el cuadro más caro 7,6 ms, media 2,4 (una pasada anterior dio 36 ms en 780, con otros trabajos corriendo; repetida dos veces, pasó). `npm run build` pasa.
+- **Sonido, medido:** entre −19 y −44, picos de −6 o menos. Los graves (bajo 90 Hz) no pasan de 7 %: el mar y las burbujas se cortaron más arriba en `lugares.ts`. Silencio en «La lluvia se detiene». Nadie lo ha escuchado todavía con oídos.
+- **README:** portada y siete tarjetas nuevas, hechas con `node tools/readme.mjs <nombres>`. La del gusano ya no existe.
+- **Revisión en grande de las formas (23 dic):** se quitaron el muñón curvo de la neurona, los pliegues del cerebro, los aros de puntos del vacío, las marcas de la regla (parecían patas), las espirales chicas de «otras mentes», la estela del bote (ahora son círculos en el agua) y los garabatos de la lluvia de letras. Se miró el viaje cada 8 tiempos; lo que pasa entre medio puede esconder algo más.
+- **Dato nuevo:** el mapa del cerebro de la mosca (FlyWire, Nature, octubre de 2024): 139 255 neuronas y unas 50 millones de sinapsis. El dibujo no tiene la forma del órgano, y la lámina lo dice.
+- **Por decidir (Diego):** que la última línea dude antes de «gracias», y los textos nuevos (lista al final de `GUION-remake.md`).
+
+---
+
+*Desde aquí, la versión anterior.*
+
 ## Dónde estamos
 
 **Revisión entera, 21 de diciembre de 2026 (asistente), publicada con el sí de Diego.**
@@ -94,7 +121,7 @@ No hay repo git todavía. `docs/estudios/tmp/` son capturas de trabajo y se pued
   - Faltan escenas largas e inmersivas, como el árbol de posibilidades de Infinito o «Una red que aprende» aquí. Sin ellas parece un PowerPoint que muestra una cosa cada cierto tiempo.
 - **10 de noviembre · Diego precisó:** cada acto debe tener un plano largo, y lo demás se conserva, se adapta o se quita según haga falta (libertad del asistente). No importa que la obra se alargue si queda bien. Se mantiene la regla de no nombrar empresas ni modelos; sí se permiten fechas, hechos y términos como ASI. El estilo visual y los colores le gustan y se mantienen.
 - **10 de noviembre · guion v3 (asistente, sin aprobar).** Está en `GUION-v3.md`: un plano largo por acto, anclas reales con fecha y fuentes, y qué se quita o se funde. No se anima nada hasta que Diego lo lea.
-- **10 de noviembre · Diego aprobó el guion v3**, con un cambio: el gusano no puede ser el plano largo del acto I (le dan fobia; queda corto como hoy y no se agranda en pantalla). El plano largo del acto I pasa a ser el recuerdo.
+- **10 de noviembre · Diego aprobó el guion v3**, con un cambio: el gusano no puede ser el plano largo del acto I (queda corto como hoy y no se agranda en pantalla). El plano largo del acto I pasa a ser el recuerdo.
 - **10 de noviembre · el acto IV rehecho (asistente).** Decisiones:
   - Orden nuevo: globo, árbol (largo), árbol entero, punta con fechas, tu vida. El globo va primero porque se cierra en las primeras neuronas y así no hay ningún corte en el acto.
   - Las ramas ahora tienen profundidad: la nuestra queda en el plano y las otras se alejan o se acercan. Hay 420 ramitas sin nombre (antes 46).

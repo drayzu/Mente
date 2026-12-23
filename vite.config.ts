@@ -3,8 +3,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, sep } from 'node:path';
 
 /**
- * Dev only: the studies can save what they render (contact sheets, frames) into the project, so
- * captures land as files without a screenshot tool. POST /__guardar?f=docs/estudios/x.jpg with the
+ * Dev only: the piece can save what it renders (contact sheets, frames) into the project, so
+ * captures land as files without a screenshot tool. POST /__guardar?f=docs/remake/x.jpg with the
  * image bytes as the body. Paths stay inside docs/ and capturas/.
  */
 function guardar(): Plugin {
@@ -33,17 +33,9 @@ function guardar(): Plugin {
   };
 }
 
-// Mente: the journey (index.html) and the studies it is made of (estudios/). Port 5205.
+// Mente. Port 5205.
 export default defineConfig({
   base: './',
   plugins: [guardar()],
   server: { port: 5205, strictPort: true },
-  build: {
-    rollupOptions: {
-      input: {
-        main: 'index.html',
-        estudios: 'estudios/index.html',
-      },
-    },
-  },
 });

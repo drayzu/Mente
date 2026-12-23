@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export const BASE = 'http://localhost:5205/';
+export const BASE = process.env.BASE ?? 'http://localhost:5205/';
 
 /** Opens a page. `errores` counts what the page threw or logged as error or warning. */
-export async function abrir({ port = 9339, w = 1600, h = 900 } = {}) {
+export async function abrir({ port = 10349, w = 1600, h = 900 } = {}) {
   const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmpdir(), `mente-cromo-${port}`)}`, `--window-size=${w},${h}`, '--ignore-gpu-blocklist', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 50 && !target; i++) {
@@ -49,7 +49,8 @@ export async function abrir({ port = 9339, w = 1600, h = 900 } = {}) {
       return Buffer.from((await c.send('Page.captureScreenshot', { format: 'jpeg', quality: q })).result.data, 'base64');
     },
     async cerrar() {
-      await c.send('Browser.close');
+      // (Chrome sometimes closes without answering.)
+      await Promise.race([c.send('Browser.close'), sleep(1500)]);
       chrome.kill();
       return c.errores;
     },

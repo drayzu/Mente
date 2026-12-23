@@ -29,7 +29,7 @@ Se queda como está. Solo cambia la última voz, para prometer de qué va la obr
 
 ## Acto I · Materia que piensa
 
-**Plano largo: un recuerdo (momento 5).** El gusano se queda corto, como hoy, y no se alarga (a Diego le dan fobia). El plano largo del acto es el recuerdo: sigues una señal por el bosque de neuronas del principio, el camino engorda cada vez que pasa, y al final basta tocar una punta para que se encienda entero.
+**Plano largo: un recuerdo (momento 5).** El gusano se queda corto, como hoy, y no se alarga. El plano largo del acto es el recuerdo: sigues una señal por el bosque de neuronas del principio, el camino engorda cada vez que pasa, y al final basta tocar una punta para que se encienda entero.
 
 - **3 · Una neurona.** Se queda. Voz igual: si juntan lo suficiente, dispara; si no, calla. No sabe hacer nada más.
 - **4 · Trescientas dos.** Corto, como hoy. ◆ Este gusano mide un milímetro. En 1986 terminaron de dibujar a mano cada una de sus conexiones. Es el único animal cuya mente conocemos entera.

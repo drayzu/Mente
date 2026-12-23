@@ -174,7 +174,7 @@ export const LUGARES: Record<string, (sr: number) => Tabla> = {
   burbujas: (sr) => {
     const n = N_LARGO;
     const { L, R } = tender(
-      cama(sr, (f) => Math.pow(f, -1) * hp(f, 60, 2) * lp(f, 380, 2), 127),
+      cama(sr, (f) => Math.pow(f, -1) * hp(f, 130, 2) * lp(f, 380, 2), 127),
       n,
       0.03,
     );
@@ -227,7 +227,7 @@ export const LUGARES: Record<string, (sr: number) => Tabla> = {
   /** The sea from the shore: the wave's low body swelling and falling, and its foam after the crest. */
   mar: (sr) => {
     const n = N_LARGO;
-    const cuerpo = cama(sr, (f) => Math.pow(f, -0.8) * hp(f, 55, 2) * lp(f, 900, 2), 139);
+    const cuerpo = cama(sr, (f) => Math.pow(f, -0.8) * hp(f, 130, 2) * lp(f, 900, 2), 139);
     const espuma = cama(sr, (f) => Math.pow(f, -0.4) * hp(f, 1400, 2) * lp(f, 7000, 2), 149);
     const kc = 0.08 / rms(cuerpo.L);
     const ke = 0.035 / rms(espuma.L);
