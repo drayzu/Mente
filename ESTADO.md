@@ -1,5 +1,11 @@
 # Mente · estado
 
+## 25 de diciembre de 2026 (asistente; rama local `serie`, sin subir)
+
+- El idioma elegido se recuerda de una obra a otra (`idiomaInicial` en `src/marco/marco.ts`), y mientras la obra se prepara se ve una luz pequeña que respira (`marco.espera`).
+- **Fluidez** (`src/motor/fluidez.ts`): mide lo que tarda la tarjeta de video en cada cuadro y ajusta sola la nitidez de la película (de 1 a 0,48) y, si no basta, la cantidad de puntos (hasta el 40 %, con más luz cada uno); vuelve a subir cuando sobra. No toca el lienzo de la página ni las letras. Antes se achicaba todo, para siempre, y cada cambio congelaba la página unos 200 ms.
+- **Ojo al medir:** Chrome usa la tarjeta integrada (AMD) aunque la RTX 2060 esté disponible. `GPU=fuerte node tools/pruebas.mjs ritmo` mide la RTX; sin eso, la integrada. Con la RTX: media 3,0 ms, máximo 9,4. En la integrada va a la velocidad de la pantalla.
+
 ## El remake (rama `remake`, 23 de diciembre de 2026)
 
 **Rehecha entera y probada. Diego la vio el 23 de diciembre y pidió cambios: están hechos (abajo). Publicada ese mismo día con su sí.** La anterior es `c12ee64`. La idea y las reglas están en `GUION-remake.md`; las hojas, en `docs/remake/` (`hoy-*` es la publicada; `viaje-*` y `celular`, el remake).
