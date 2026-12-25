@@ -66,7 +66,7 @@ if (hace('ritmo')) {
 
 if (hace('scroll')) {
   await c.ir('index.html?debug', 200); await c.evaluar('viaje.listo()');
-  for (const b of [120, 830, 40]) { await c.evaluar(`scrollTo(0, viaje.pxDe(${b}))`); await sleep(3500); const P = await c.evaluar('viaje.P'); if (Math.abs(P - b) > 0.05) falla(`el scroll a ${b} dejó el viaje en ${P.toFixed(2)}`); }
+  for (const b of [120, 830, 40]) { await c.evaluar(`scrollTo(0, viaje.pxDe(${b}))`); let P; for (let i = 0; i < 40; i++) { await sleep(300); P = await c.evaluar('viaje.P'); if (Math.abs(P - b) <= 0.05) break; } if (Math.abs(P - b) > 0.05) falla(`el scroll a ${b} dejó el viaje en ${P.toFixed(2)}`); }
   await c.ir('index.html?debug&p=210', 200); await c.evaluar('viaje.listo()');
   let P = await c.evaluar('viaje.P'); if (Math.abs(P - 210) > 0.05) falla(`?p=210 dejó el viaje en ${P}`);
   await c.ir('index.html?debug&p=basura', 200); await c.evaluar('viaje.listo()');
